@@ -24,20 +24,10 @@ class UserResponse(BaseModel):
     username: str
     created_at: datetime
 
-# -------------------------------------------------
-# Google AI Drawing Schema (NEW — required)
-# -------------------------------------------------
-class Point(BaseModel):
-    x: float
-    y: float
-
-class PointsRequest(BaseModel):
-    points: List[Point]
-    # optional tuning params
-    smoothing_window: Optional[int] = None
-    simplify_eps: Optional[float] = None
-
-    
-    class Config:
-        from_attributes = True
-        orm_mode = True
+# -----------------------------
+# Contact Form Schemas
+# -----------------------------
+class ContactForm(BaseModel):
+    name: str
+    email: EmailStr
+    message: str

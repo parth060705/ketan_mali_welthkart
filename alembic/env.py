@@ -9,7 +9,7 @@ load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '.env'))
 
 # Import Base and models
 from app.database import Base
-from app.models.models import User, Flipbook, FlipbookFrame, AIResult, Drawing
+from app.models.models import User 
 
 # Alembic config
 config = context.config
