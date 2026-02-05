@@ -1,21 +1,21 @@
 import os
-from sendgrid import SendGridAPIClient
-from sendgrid.helpers.mail import Mail
+import smtplib
+from email.message import EmailMessage
 from dotenv import load_dotenv
 
 
-# Load environment variables
+# Load env
 load_dotenv()
 
 
-SENDGRID_API_KEY = os.getenv("SENDGRID_API_KEY")
-FROM_EMAIL = os.getenv("FROM_EMAIL")
+EMAIL_USER = os.getenv("EMAIL_USER")
+EMAIL_PASS = os.getenv("EMAIL_PASS")
 RECEIVER_EMAIL = os.getenv("RECEIVER_EMAIL")
 
 
 def send_contact_email(name: str, email: str, message: str):
     """
-    Send contact form email via SendGrid
+    Send contact form email using Gmail SMTP
     """
 
     subject = "New Consultation Inquiry"
@@ -30,27 +30,35 @@ Message:
 {message}
 """
 
-    mail = Mail(
-        from_email=FROM_EMAIL,
-        to_emails=RECEIVER_EMAIL,
-        subject=subject,
-        plain_text_content=body
-    )
-
     try:
-        sg = SendGridAPIClient(SENDGRID_API_KEY)
-        response = sg.send(mail)
+        msg = EmailMessage()
 
-        print("✅ Email Sent:", response.status_code)
+        msg["From"] = EMAIL_USER
+        msg["To"] = RECEIVER_EMAIL
+        msg["Subject"] = subject
+
+        # When you reply → goes to user
+        msg["Reply-To"] = email
+
+        msg.set_content(body)
+
+        # Connect to Gmail
+        server = smtplib.SMTP("smtp.gmail.com", 587)
+        server.starttls()
+        server.login(EMAIL_USER, EMAIL_PASS)
+
+        server.send_message(msg)
+        server.quit()
+
+        print("✅ Email Sent via Gmail")
 
         return {
-            "status": "success",
-            "code": response.status_code
+            "status": "success"
         }
 
     except Exception as e:
 
-        print("❌ Email Error:", e)
+        print("❌ Gmail Error:", e)
 
         return {
             "status": "error",

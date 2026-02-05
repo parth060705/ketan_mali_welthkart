@@ -22,9 +22,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/")
+def read_root():
+    return {"message": "KETAN MALI API is running"}
+
 # Include existing routes
 app.include_router(routes.router, tags=["public"])
 
-@app.get("/")
-def read_root():
-    return {"message": "Gesture API is running"}
